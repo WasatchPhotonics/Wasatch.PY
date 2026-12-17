@@ -1,9 +1,9 @@
-import math
-import numpy as np
-import struct
 import logging
+import struct
+import numpy as np
 import array
 import json
+import math
 import os
 
 from . import utils
