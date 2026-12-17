@@ -1,9 +1,9 @@
-import math
-import numpy as np
-import struct
 import logging
+import struct
+import numpy as np
 import array
 import json
+import math
 import os
 
 from . import utils
@@ -102,11 +102,12 @@ class EtalonCorrection:
         """ called by FeatureIdentificationDevice._read_pixel_correction_from_eeprom """
         first = 10
         count = self.pixels * self.BYTES_PER_FLOAT // self.BYTES_PER_PAGE
+        log.debug(f"eeprom_page_range: first {first}, count {count}")
         return (first, count)
 
     def parse_eeprom_buffers(self, buffers):
         """ called by FeatureIdentificationDevice._read_pixel_correction_from_eeprom """
-        log.debug("parsing EEPROM factors")
+        log.debug(f"parsing EEPROM factors from {len(buffers)} pages")
         self.mode = "default" # save your funky stuff for JSON
         self.factors = []
         for buf_index, buf in enumerate(buffers):
@@ -114,7 +115,12 @@ class EtalonCorrection:
                 offset = index * 4
                 float_buf = bytes(buf[offset:offset+4])
                 value = struct.unpack("f", float_buf)[0]
-                # log.debug(f"parse_eeprom_buffers: buf_index {buf_index}, pixel index {index}, offset {offset}, float_buf {float_buf}, value {value}")
+                if math.isnan(value):
+                    log.error(f"parse_eeprom_buffers: ERROR: buf_index {buf_index}, pixel index {index}, offset {offset}, float_buf {float_buf}, value {value}")
+                    value = 1
+                else:
+                    log.debug(f"parse_eeprom_buffers: buf_index {buf_index}, pixel index {index}, offset {offset}, float_buf {float_buf}, value {value}")
+                    pass
                 self.factors.append(value)
 
         hi = max(self.factors)
@@ -178,5 +184,8 @@ class EtalonCorrection:
 
         corrected = [] 
         for i, intensity in enumerate(spectrum):
-            corrected.append(intensity * self.factors[i])
+            factor = self.factors[i]
+            if not math.isnan(factor):
+                intensity *= self.factors[i]
+            corrected.append(intensity)
         return corrected

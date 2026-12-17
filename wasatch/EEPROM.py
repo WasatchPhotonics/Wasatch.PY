@@ -1345,7 +1345,7 @@ class EEPROM:
         # could check subformat too
 
         coeffs = self.multi_wavelength_calibration.get("raman_intensity_coeffs")
-        if not utils.coeffs_look_valid(coeffs):
+        if not utils.coeffs_look_valid(coeffs, label="raman_intensity_coeffs"):
             log.debug(f"has_raman_intensity_calibration: false because coeffs look weird")
             return False
 
