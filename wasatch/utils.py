@@ -465,20 +465,20 @@ def clean_nan(a):
 # - are not all the same (zeros, -1 etc)
 # - are not [0, 1, 0, 0]
 # - checks count if provided
-def coeffs_look_valid(coeffs, count=None):
+def coeffs_look_valid(coeffs, count=None, label=None):
 
-    if coeffs is None:
-        log.debug("no coeffs, returning False")
+    if coeffs is None or coeffs == []:
+        log.debug(f"no coeffs, returning False ({label})")
         return False
 
     if count is not None and len(coeffs) != count:
-        log.debug("coeff count is wrong, returning False")
+        log.debug(f"coeff count is wrong, returning False ({label})")
         return False
 
     # check for NaN
     for i in range(len(coeffs)):
         if math.isnan(coeffs[i]):
-            log.debug("found NaN in coeff, returning False")
+            log.debug(f"found NaN in coeff, returning False ({label})")
             return False 
 
     # check for [0, 1, 0...] default pattern
@@ -490,7 +490,7 @@ def coeffs_look_valid(coeffs, count=None):
         elif coeffs[i] != 0.0:
             all_default = False
     if all_default:
-        log.debug("coeffs all default, returning False")
+        log.debug(f"coeffs all default, returning False ({label})")
         return False
 
     # check for constants (all coefficients the same value)
@@ -500,7 +500,7 @@ def coeffs_look_valid(coeffs, count=None):
         if coeffs[0] != coeffs[i]:
             all_const = False
     if all_const:
-        log.debug("coeffs all const, returning False")
+        log.debug(f"coeffs all const, returning False ({label})")
         return False
 
     return True
